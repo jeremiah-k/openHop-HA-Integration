@@ -443,6 +443,23 @@ remain unknown.
 
 See [operational monitoring](docs/operational-monitoring.md) for radio child devices, source freshness and component diagnostics, native update installation safety, plugin health, battery units, alert blueprints, and the separate compact operations view.
 
+### MEDRE bridge monitoring
+
+In openHop, enable `live_status` in the `medre.bridge` plugin settings and
+restart that plugin. MEDRE 0.3.0 can publish the heartbeat. Home Assistant
+reads it on the regular repeater poll and exposes the process phase,
+reported health and its observation time, adapter count, and route counts.
+
+If these sensors are unavailable, check that the bridge is running and the
+integration can read the plugin runtime endpoint. A stopped plugin, a stale
+or unsupported status record, or a record for another process leaves the
+MEDRE readings unavailable. Cached readings age according to the poll cadence;
+a stale source heartbeat is dropped on the next successful poll. The startup
+and retained health scopes describe reported observations, not a fresh adapter
+probe. These sensors report the bridge's own status. Check the destination
+client to confirm message delivery.
+
+
 ## Development
 
 The repository includes HACS validation, Hassfest, Python compilation, and contract tests. To run the local checks:

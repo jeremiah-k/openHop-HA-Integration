@@ -6,7 +6,7 @@ This focused compatibility update was checked against installed **openHop Repeat
 
 | Contract | Installed implementation | Integration behavior |
 | --- | --- | --- |
-| `GET /api/plugins/` | `web/plugin_endpoints.py:index`, `_ok`; top-level `success` and `plugins`, not a `data`-wrapped list | One request on the shared refresh; reduce the list to installed/enabled/running/failed counts and allowlisted per-ID health metadata before retaining it |
+| `GET /api/plugins/` | `web/plugin_endpoints.py:index`, `_ok`; top-level `success` and `plugins`, not a `data`-wrapped list | One request on the shared refresh; reduce the list to installed/enabled/running/failed counts and allowlisted per-ID health metadata before retaining it. When exactly one enabled `RUNNING` `medre.bridge` plugin reports a positive PID, one additional bounded runtime request reads its optional heartbeat without following redirects; any failure there only leaves the MEDRE heartbeat unavailable |
 | Plugin states | `plugins/manager.py:list_plugins` delegates to `plugins/runtime.py:status_dict`; boolean `enabled`, uppercase states | Count exact `RUNNING` and `FAILED`; do not infer failure from enabled-but-stopped UI-only plugins |
 | Plugin authentication | `web/http_server.py` protects `/api`; `web/auth/cherrypy_tool.py` accepts `X-API-Key` | Existing API-token authentication, no additional credentials |
 | Missing manager | Plugin API returns HTTP 503; older versions may return 404 | Optional endpoint error leaves plugin counts unknown; unrelated telemetry remains usable. Authentication/connection errors still fail refresh |
@@ -14,7 +14,7 @@ This focused compatibility update was checked against installed **openHop Repeat
 | History response | `rows` without buckets; `buckets` plus `bucket_seconds` when supplied; `count` is returned rows/buckets | Preserve the response unchanged; do not silently substitute raw data for requested buckets |
 | History aggregation | `data_acquisition/sqlite_handler.py` groups stored observations in SQL; newest capped results returned chronologically | No history polling or entity attributes; explicit action only, existing 1–5000 result limit retained |
 
-Application plugins are distinct from sensor-manager plug-ins exposed under `stats.sensors`. Only ID, name, version, enabled, state and has_runtime are retained with counts. Filesystem paths, repository URLs, logs, settings and runtime documents are not stored in the coordinator summary. Malformed inventory is an error, not a zero count. There are no new write actions.
+Application plugins are distinct from sensor-manager plug-ins exposed under `stats.sensors`. Only ID, name, version, enabled, state and has_runtime are retained with counts. Filesystem paths, repository URLs, logs, settings and runtime documents are not stored in the coordinator summary; the only exception is the allowlisted MEDRE bridge heartbeat scalars read from the optional runtime endpoint. Malformed inventory is an error, not a zero count. There are no new write actions.
 
 ## Source fingerprints
 
